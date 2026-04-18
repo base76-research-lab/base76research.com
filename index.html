@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Base76 Research Lab — Epistemisk Arkitektur för AI</title>
+  <meta name="description" content="Base76 Research Lab — vi bygger epistemiska lager för AI som går bortom prediktiv text. Forskningsdriven konsult med FNC-ramverket som grund.">
+  <meta property="og:title" content="Base76 Research Lab">
+  <meta property="og:description" content="Från språkmodell till kognitivt system — med Nos metakognition.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-2: #12121a;
+      --bg-3: #1a1a24;
+      --border: #22222e;
+      --text: #e4e4ed;
+      --text-2: #8888a0;
+      --text-3: #555566;
+      --accent: #7c6fff;
+      --accent-dim: rgba(124, 111, 255, 0.15);
+      --accent-2: #4fffdf;
+      --accent-2-dim: rgba(79, 255, 223, 0.12);
+      --radius: 8px;
+      --max-w: 860px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--accent-dim); color: var(--text); }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { color: var(--accent-2); }
+    .wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 24px; }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+    }
+    nav .inner {
+      max-width: var(--max-w); margin: 0 auto;
+      display: flex; align-items: center; gap: 32px;
+      height: 56px;
+    }
+    nav .logo {
+      font-weight: 600; font-size: 1rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      display: flex; align-items: center; gap: 8px;
+    }
+    nav .logo span { color: var(--accent); }
+    nav ul {
+      display: flex; list-style: none; gap: 4px;
+      margin-left: auto;
+    }
+    nav li a {
+      color: var(--text-2); font-size: 0.875rem;
+      padding: 6px 12px; border-radius: var(--radius);
+      transition: all 0.15s;
+    }
+    nav li a:hover, nav li a.active {
+      color: var(--text); background: var(--bg-2);
+    }
+    nav li.lang a { color: var(--text-3); font-size: 0.8rem; }
+    nav li.lang a.active { color: var(--text-2); }
+
+    /* HERO */
+    .hero {
+      padding: 96px 0 80px;
+      text-align: center;
+    }
+    .hero .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.75rem; font-weight: 500;
+      color: var(--accent-2);
+      letter-spacing: 0.08em; text-transform: uppercase;
+      background: var(--accent-2-dim);
+      border: 1px solid rgba(79,255,223,0.2);
+      padding: 5px 14px; border-radius: 100px;
+      margin-bottom: 28px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    .hero h1 .hl { color: var(--accent); }
+    .hero .tagline {
+      font-size: 1.125rem;
+      color: var(--text-2);
+      max-width: 520px; margin: 0 auto 40px;
+      font-weight: 400;
+    }
+    .hero .cta-row {
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 22px; border-radius: var(--radius);
+      font-size: 0.9rem; font-weight: 500;
+      cursor: pointer; border: none; transition: all 0.15s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #6a5ce8; color: #fff; }
+    .btn-ghost {
+      background: var(--bg-2);
+      color: var(--text-2);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* DIVIDER */
+    .divider {
+      border: none; border-top: 1px solid var(--border);
+      margin: 72px 0;
+    }
+
+    /* SECTIONS */
+    section { padding: 64px 0; }
+    section h2 {
+      font-size: 1.5rem; font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    section .section-desc {
+      color: var(--text-2); font-size: 0.95rem;
+      margin-bottom: 40px;
+    }
+
+    /* PROBLEM */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .problem-card {
+      background: var(--bg-2);
+      padding: 28px;
+    }
+    .problem-card .icon {
+      font-size: 1.5rem; margin-bottom: 12px;
+    }
+    .problem-card h3 {
+      font-size: 0.95rem; font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .problem-card p {
+      font-size: 0.875rem; color: var(--text-2);
+      line-height: 1.6;
+    }
+    .problem-card.red { border-left: 3px solid #ff6b6b; }
+    .problem-card.green { border-left: 3px solid #4fffdf; }
+
+    /* PHILOSOPHY */
+    .philosophy {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px;
+    }
+    .philosophy blockquote {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.5;
+      margin-bottom: 20px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .philosophy .attr {
+      font-size: 0.875rem; color: var(--text-2);
+    }
+
+    /* WHAT */
+    .what-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+    .what-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: border-color 0.2s;
+    }
+    .what-card:hover { border-color: var(--accent); }
+    .what-card .tag {
+      font-size: 0.7rem; font-weight: 500;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--accent-2);
+      background: var(--accent-2-dim);
+      padding: 3px 10px; border-radius: 100px;
+      display: inline-block; margin-bottom: 12px;
+    }
+    .what-card h3 {
+      font-size: 1rem; font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .what-card p {
+      font-size: 0.875rem; color: var(--text-2);
+      line-height: 1.6;
+    }
+
+    /* PROJECTS */
+    .project-list {
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .project-row {
+      display: flex; align-items: center; gap: 20px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 24px;
+      transition: border-color 0.2s;
+    }
+    .project-row:hover { border-color: var(--accent); }
+    .project-row .name {
+      font-weight: 600; font-size: 0.95rem;
+      min-width: 120px;
+    }
+    .project-row .desc {
+      color: var(--text-2); font-size: 0.875rem;
+      flex: 1;
+    }
+    .project-row .badge {
+      font-size: 0.7rem; font-weight: 500;
+      padding: 3px 10px; border-radius: 100px;
+    }
+    .badge-research { background: var(--accent-dim); color: var(--accent); }
+    .badge-product { background: var(--accent-2-dim); color: var(--accent-2); }
+    .badge-oss { background: rgba(255,200,100,0.1); color: #ffc864; }
+
+    /* APPROACH */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .step {
+      text-align: center; padding: 20px 12px;
+    }
+    .step .num {
+      width: 36px; height: 36px;
+      background: var(--accent-dim);
+      color: var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.875rem; font-weight: 600;
+      margin: 0 auto 12px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .step h4 {
+      font-size: 0.875rem; font-weight: 600; margin-bottom: 6px;
+    }
+    .step p {
+      font-size: 0.8rem; color: var(--text-2);
+      line-height: 1.5;
+    }
+
+    /* LANGUAGES */
+    .lang-block { display: none; }
+    .lang-block.active { display: block; }
+
+    /* CONTACT */
+    .contact-box {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 36px;
+      display: flex; gap: 40px; align-items: flex-start;
+    }
+    .contact-box h3 { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+    .contact-box p { font-size: 0.875rem; color: var(--text-2); }
+    .contact-info { flex: 1; }
+    .contact-email {
+      font-size: 1.1rem; font-weight: 500;
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .contact-note {
+      font-size: 0.8rem; color: var(--text-3);
+      margin-top: 8px;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      margin-top: 80px;
+    }
+    footer .inner {
+      max-width: var(--max-w); margin: 0 auto;
+      padding: 0 24px;
+      display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    footer .copy { font-size: 0.8rem; color: var(--text-3); }
+    footer a { color: var(--text-3); font-size: 0.8rem; }
+    footer a:hover { color: var(--text-2); }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      nav ul { display: none; }
+      .hero { padding: 64px 0 48px; }
+      .problem-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr 1fr; }
+      .contact-box { flex-direction: column; gap: 20px; }
+      .philosophy { padding: 24px; }
+      .philosophy blockquote { font-size: 1rem; }
+    }
+
+    /* LANG SWITCH */
+    [lang=en] .lang-sv { display: none; }
+    [lang=sv] .lang-en { display: none; }
+  </style>
+</head>
+<body lang="sv">
+
+<nav>
+  <div class="inner">
+    <a href="#" class="logo"><span>Base76</span> Research Lab</a>
+    <ul>
+      <li><a href="#problem">Problemet</a></li>
+      <li><a href="#projects">Projekt</a></li>
+      <li><a href="#approach">Hur vi arbetar</a></li>
+      <li><a href="#contact">Kontakt</a></li>
+      <li class="lang"><a href="#" class="active" onclick="switchLang('sv');return false;">SV</a></li>
+      <li class="lang"><a href="#" onclick="switchLang('en');return false;">EN</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ===================== SWEDISH ===================== -->
+<div class="lang-block active" id="block-sv">
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">🧠 Grundad forskning — Sjöbo, Sverige</div>
+    <h1>AI har en <span class="hl">strupljud</span><br>men ingen <span class="hl">kognition</span></h1>
+    <p class="tagline">Base76 Research Lab bygger epistemiska lager som gör AI verkligt kognitiv — inte bara snabb på att para ihop ord.</p>
+    <div class="cta-row">
+      <a href="#contact" class="btn btn-primary">Arbeta med oss →</a>
+      <a href="#problem" class="btn btn-ghost">Läs varför</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="problem">
+  <h2>Problemet</h2>
+  <p class="section-desc">Nuvarande AI-system producerar välformulerad text utan att veta vad de säger. De saknar relation till sanning.</p>
+
+  <div class="problem-grid">
+    <div class="problem-card red">
+      <div class="icon">🗣️</div>
+      <h3>Språkmodeller är strupljud</h3>
+      <p>En LLM är i grunden ett statistiskt instrument för att para ihop tokens. Den imiterar förståelse men har ingen. Ingen avsikt, ingen kunskap om vad den producerar.</p>
+    </div>
+    <div class="problem-card green">
+      <div class="icon">🧠</div>
+      <h3>FNC är lösningen</h3>
+      <p>Vårt forskningsprogram — Field, Node, Cockpit — introducerar ett epistemiskt substrat som ger AI:n ett förhållande till sanning: ett minnessystem, en referensram, ett cockpit-gränssnitt.</p>
+    </div>
+  </div>
+</section>
+
+<div class="philosophy" style="margin: 0 0 64px;">
+  <blockquote>"Problemet är inte att AI saknar data.<br>Problemet är att AI saknar relation till sanning."</blockquote>
+  <div class="attr">— Björn Wikström, grundare Base76 Research Lab</div>
+</div>
+
+<section id="projects">
+  <h2>Projekt</h2>
+  <p class="section-desc">Vår forskningsportfölj är öppen och dokumenterad. Kärnprojekten driver både vår egen forskning och konsultuppdrag.</p>
+
+  <div class="project-list">
+    <div class="project-row">
+      <div class="name">🧠 Nous</div>
+      <div class="desc">Metakognitiv arkitektur ovanpå LLM. Epistemisk kontroll, kontext­vävning, konfidens­scoring — från språkmodell till kognitivt system.</div>
+      <span class="badge badge-research">Forskning</span>
+    </div>
+    <div class="project-row">
+      <div class="name">🔬 TrustPlane</div>
+      <div class="desc">Kontrollager för AI-pålitlighet. Epistemisk scoring, policy enforcement, audit trails. För AI som behöver vara ansvars­skyld.</div>
+      <span class="badge badge-product">Produkt</span>
+    </div>
+    <div class="project-row">
+      <div class="name">⚙️ NoUse</div>
+      <div class="desc">Lokal kognitiv artefakt. Metakognitiv plattform för personlig AI som fungerar över tid — din egen plastiska hjärna.</div>
+      <span class="badge badge-oss">Öppen källkod</span>
+    </div>
+    <div class="project-row">
+      <div class="name">🔭 MechInterp</div>
+      <div class="desc">Mechanistic interpretability — "AI-mikroskop". Residual state analysis, SAE, hallucination onset detection.</div>
+      <span class="badge badge-research">Forskning</span>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section id="approach">
+  <h2>Hur vi arbetar</h2>
+  <p class="section-desc">Forskningsdriven konsult som levererar.insikter som inte går att få från konventionella AI-rådgivare.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <h4>Observation</h4>
+      <p>Kartläggning av nuvarande AI-arkitektur, epistemiska brister och fault modes.</p>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <h4>Intervention</h4>
+      <p>Utveckling av metakognitiva lager och epistemiska kontrollsystem.</p>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <h4>Replikation</h4>
+      <p>Validering mot FNC-ramverket och mätning av epistemisk förbättring.</p>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <h4>Paketet</h4>
+      <p>Levande dokumentation, open source-artefakter och överlämning.</p>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <h2>Kontakt</h2>
+  <p class="section-desc">Vi tar ett begränsat antal projekt varje kvartal. Skriv till oss.</p>
+
+  <div class="contact-box">
+    <div class="contact-info">
+      <h3>Base76 Research Lab</h3>
+      <p>Sjöbo, Sverige · <a href="https://github.com/base76-research-lab" target="_blank">GitHub</a></p>
+      <div style="margin-top: 16px;">
+        <div class="contact-email">bjorn@base76.se</div>
+        <div class="contact-note">För konsultförfrågningar och forskningssamarbeten</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+</div>
+<!-- ===================== ENGLISH ===================== -->
+<div class="lang-block" id="block-en">
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">🧠 Founded Research — Sjöbo, Sweden</div>
+    <h1>AI has a <span class="hl">larynx</span><br>but no <span class="hl">mind</span></h1>
+    <p class="tagline">Base76 Research Lab builds epistemic layers that make AI truly cognitive — not just fast at pairing words.</p>
+    <div class="cta-row">
+      <a href="#contact" class="btn btn-primary">Work with us →</a>
+      <a href="#problem" class="btn btn-ghost">Why</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="problem">
+  <h2>The Problem</h2>
+  <p class="section-desc">Current AI systems produce well-formed text without knowing what they say. They lack a relationship to truth.</p>
+
+  <div class="problem-grid">
+    <div class="problem-card red">
+      <div class="icon">🗣️</div>
+      <h3>Language models are larynges</h3>
+      <p>An LLM is fundamentally a statistical instrument for pairing tokens. It imitates understanding but has none. No intent, no awareness of what it produces.</p>
+    </div>
+    <div class="problem-card green">
+      <div class="icon">🧠</div>
+      <h3>FNC is the solution</h3>
+      <p>Our research program — Field, Node, Cockpit — introduces an epistemic substrate giving AI a relationship to truth: a memory system, a reference frame, a cockpit interface.</p>
+    </div>
+  </div>
+</section>
+
+<div class="philosophy" style="margin: 0 0 64px;">
+  <blockquote>"The problem is not that AI lacks data.<br>The problem is that AI lacks a relationship to truth."</blockquote>
+  <div class="attr">— Björn Wikström, Founder Base76 Research Lab</div>
+</div>
+
+<section id="projects">
+  <h2>Projects</h2>
+  <p class="section-desc">Our research portfolio is open and documented. Core projects drive both our own research and consulting engagements.</p>
+
+  <div class="project-list">
+    <div class="project-row">
+      <div class="name">🧠 Nous</div>
+      <div class="desc">Metacognitive architecture on top of LLM. Epistemic control, context weaving, confidence scoring — from language model to cognitive system.</div>
+      <span class="badge badge-research">Research</span>
+    </div>
+    <div class="project-row">
+      <div class="name">🔬 TrustPlane</div>
+      <div class="desc">Control layer for AI reliability. Epistemic scoring, policy enforcement, audit trails. For AI that needs to be accountable.</div>
+      <span class="badge badge-product">Product</span>
+    </div>
+    <div class="project-row">
+      <div class="name">⚙️ NoUse</div>
+      <div class="desc">Local cognitive artifact. Metacognitive platform for personal AI that works over time — your own plastic brain.</div>
+      <span class="badge badge-oss">Open Source</span>
+    </div>
+    <div class="project-row">
+      <div class="name">🔭 MechInterp</div>
+      <div class="desc">Mechanistic interpretability — "AI microscope". Residual state analysis, SAE, hallucination onset detection.</div>
+      <span class="badge badge-research">Research</span>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section id="approach">
+  <h2>How We Work</h2>
+  <p class="section-desc">Research-driven consulting delivering insights unavailable from conventional AI advisors.</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <h4>Observe</h4>
+      <p>Map current AI architecture, epistemic gaps, and fault modes.</p>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <h4>Intervene</h4>
+      <p>Develop metacognitive layers and epistemic control systems.</p>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <h4>Replicate</h4>
+      <p>Validate against the FNC framework and measure epistemic improvement.</p>
+    </div>
+    <div class="step">
+      <div class="num">4</div>
+      <h4>Package</h4>
+      <p>Living documentation, open source artifacts, and handover.</p>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <h2>Contact</h2>
+  <p class="section-desc">We take a limited number of projects each quarter. Write to us.</p>
+
+  <div class="contact-box">
+    <div class="contact-info">
+      <h3>Base76 Research Lab</h3>
+      <p>Sjöbo, Sweden · <a href="https://github.com/base76-research-lab" target="_blank">GitHub</a></p>
+      <div style="margin-top: 16px;">
+        <div class="contact-email">bjorn@base76.se</div>
+        <div class="contact-note">For consulting inquiries and research collaborations</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+</div>
+
+<footer>
+  <div class="inner">
+    <div class="copy">© 2026 Base76 Research Lab. All rights reserved.</div>
+    <div>
+      <a href="https://github.com/base76-research-lab">GitHub</a>
+      &nbsp;·&nbsp;
+      <a href="https://nousresearch.com" target="_blank">Nous Research</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  function switchLang(lang) {
+    document.body.lang = lang;
+    document.querySelectorAll('.lang-block').forEach(el => el.classList.remove('active'));
+    document.getElementById('block-' + lang).classList.add('active');
+    document.querySelectorAll('nav .lang a').forEach((a, i) => {
+      a.classList.toggle('active', (i === 0 && lang === 'sv') || (i === 1 && lang === 'en'));
+    });
+    // scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  // sync hash links across lang blocks
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href').slice(1);
+      const target = document.getElementById(id);
+      if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+    });
+  });
+</script>
+
+</body>
+</html>
